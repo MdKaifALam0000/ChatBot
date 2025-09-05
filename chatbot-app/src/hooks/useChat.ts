@@ -20,7 +20,7 @@ export const useChat = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { selectedModel } = useGemini();
+  const { selectedModel, apiKey } = useGemini();
   const messageQueue = useRef<string | null>(null);
   const currentMessageRef = useRef<{id: string, content: string} | null>(null);
 
@@ -120,10 +120,10 @@ export const useChat = () => {
       let response: string;
       
       if (selectedModel === 'gemini-2.0-flash') {
-        response = await generateGemini2FlashResponse(userMessage);
+        response = await generateGemini2FlashResponse(userMessage, apiKey);
       } else {
         // Default to 1.5 Flash
-        response = await generateGeminiVisionResponse(userMessage);
+        response = await generateGeminiVisionResponse(userMessage, apiKey);
       }
 
       if (!response) {
@@ -138,7 +138,7 @@ export const useChat = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedModel]);
+  }, [selectedModel, apiKey]);
 
   const sendMessage = useCallback(async (content: string) => {
     if (!content.trim()) return;

@@ -37,8 +37,8 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, disabled = false }
   useEffect(resizeTextarea, [message]);
 
   // Handle form submission
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (e?: { preventDefault?: () => void }) => {
+    e?.preventDefault && e.preventDefault();
     if (message.trim() && !disabled) {
       onSendMessage(message);
       setMessage('');
@@ -48,6 +48,9 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, disabled = false }
       }
     }
   };
+
+  // Handle explicit send button click to avoid event type mismatch
+  const handleSendClick = () => handleSubmit();
 
   // Handle keyboard shortcuts
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -72,7 +75,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, disabled = false }
       />
       {message.trim() && !disabled && (
         <button
-          onClick={handleSubmit}
+          onClick={handleSendClick}
           className="p-2 rounded-full bg-green-600 text-white hover:bg-green-500 transition-colors"
           aria-label="Send message"
         >

@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import axios, { AxiosError } from 'axios';
+import { getApiUrl } from '../utils/env';
 
 // Demo user for testing
 const DEMO_USER = {
@@ -50,8 +51,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // API URL (should be set in .env in production)
-  const API_URL = 'http://localhost:5000/api';
+  // API URL from environment for configurability
+  const API_URL = getApiUrl();
 
   // Set auth token for all requests
   const setAuthToken = (token: string | null) => {

@@ -1,20 +1,35 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { getGeminiApiKey } from "../utils/env";
 
-// Use environment variable for API key instead of hardcoding
-const API_KEY = getGeminiApiKey();
+// Resolve API key at call time to reflect user-provided key or env
+const resolveApiKey = (overrideKey?: string): string => {
+  const keyFromOverride = overrideKey && overrideKey.trim();
+  if (keyFromOverride) return keyFromOverride;
+
+  // Prefer env, then fall back to locally stored key set via settings UI
+  const keyFromEnv = getGeminiApiKey();
+  if (keyFromEnv) return keyFromEnv;
+
+  const keyFromStorage = typeof window !== 'undefined' ? (localStorage.getItem('gemini_api_key') || '') : '';
+  return keyFromStorage;
+};
 
 // Initialize the Gemini API client
-const getGeminiClient = () => {
-  return new GoogleGenerativeAI(API_KEY);
+const getGeminiClient = (apiKeyOverride?: string) => {
+  const apiKey = resolveApiKey(apiKeyOverride);
+  if (!apiKey) {
+    throw new Error('Missing Google API key. Set REACT_APP_GOOGLE_API_KEY or provide one in Settings.');
+  }
+  return new GoogleGenerativeAI(apiKey);
 };
 
 // Function for Gemini Flash model (single message)
 export const generateGeminiVisionResponse = async (
-  prompt: string
+  prompt: string,
+  apiKeyOverride?: string
 ): Promise<string> => {
   try {
-    const genAI = getGeminiClient();
+    const genAI = getGeminiClient(apiKeyOverride);
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
     console.log('Sending request to Gemini Flash...');
@@ -37,10 +52,11 @@ export const generateGeminiVisionResponse = async (
 
 // Function for Gemini 2.0 Flash model (higher throughput)
 export const generateGemini2FlashResponse = async (
-  prompt: string
+  prompt: string,
+  apiKeyOverride?: string
 ): Promise<string> => {
   try {
-    const genAI = getGeminiClient();
+    const genAI = getGeminiClient(apiKeyOverride);
     const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     console.log('Sending request to Gemini 2.0 Flash...');
@@ -64,10 +80,15 @@ export const generateGemini2FlashResponse = async (
 // Alternative implementation using fetch directly (similar to the curl command)
 export const generateGeminiResponseRaw = async (
   prompt: string,
-  model: string = "gemini-2.0-flash"
+  model: string = "gemini-2.0-flash",
+  apiKeyOverride?: string
 ): Promise<string> => {
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`;
+    const apiKey = resolveApiKey(apiKeyOverride);
+    if (!apiKey) {
+      throw new Error('Missing Google API key');
+    }
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
     
     const response = await fetch(url, {
       method: 'POST',
@@ -99,9 +120,9 @@ export const generateGeminiResponseRaw = async (
   }
 };
 
-export const validateGeminiKey = async (): Promise<{isValid: boolean; errorMessage?: string}> => {
+export const validateGeminiKey = async (apiKeyOverride?: string): Promise<{isValid: boolean; errorMessage?: string}> => {
   try {
-    const genAI = getGeminiClient();
+    const genAI = getGeminiClient(apiKeyOverride);
     const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     console.log('Validating Gemini API key...');

@@ -70,7 +70,7 @@ export const GeminiProvider: React.FC<GeminiProviderProps> = ({ children }) => {
       setError(null);
       
       try {
-        const validation = await validateGeminiKey();
+        const validation = await validateGeminiKey(apiKey);
         setIsValidKey(validation.isValid);
         
         if (validation.isValid) {
@@ -109,7 +109,7 @@ export const GeminiProvider: React.FC<GeminiProviderProps> = ({ children }) => {
         setApiKey,
         setSelectedModel,
         validateKey: async () => {
-          const result = await validateGeminiKey();
+          const result = await validateGeminiKey(apiKey);
           return result.isValid;
         },
         resetError,
